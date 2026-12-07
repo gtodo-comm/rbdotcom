@@ -38,17 +38,15 @@ export const videos = [
   { id: 'HRKI_Rl6DUM', title: 'Launching Take Me Home at The Entrepreneurship Summit 2014', by: 'E-Cell, IIT Bombay', length: '25 min' },
   { id: 'OAPyAL6Ichw', title: 'I decided I want to be a writer', by: 'MyGov India', length: '3 min' },
 ];
-export const categoryLabels: Record<string, string> = {
-  'stories-from-published-books': 'Stories from published books',
-  'advice-to-entrepreneurs': 'Advice to entrepreneurs',
-  'online-exclusive': 'Online exclusive',
-  'musings': 'Musings',
-  'archives': 'Archives',
-  'workshop-stories': 'Workshop stories',
-  'where-are-they-now': 'Where are they now?',
-  'writing-advice': 'Writing advice',
-  'dainik-bhaskar': 'Dainik Bhaskar',
-};
+// Writing collections, in the order the Writing page shows them. Notes are plain descriptions, to be checked by Rashmi's team.
+export const writingCollections = [
+  { key: 'essays', name: 'Essays and musings', short: 'Essay', note: 'Her own thinking on work, life and the craft of writing.' },
+  { key: 'saturday-stories', name: 'Saturday Stories', short: 'Saturday Story', note: 'A short story every Saturday through 2020 and 2021. Most come with an audio reading.' },
+  { key: 'guest-stories', name: 'Guest stories', short: 'Guest story', note: 'Stories by other writers, published alongside the Saturday series.' },
+  { key: 'from-the-books', name: 'From the books', short: 'From the books', note: 'Stories of the entrepreneurs in her books.' },
+  { key: 'advice', name: 'Advice to entrepreneurs', short: 'Advice', note: 'Short lessons from the people she has written about.' },
+];
+export const categoryLabels: Record<string, string> = Object.fromEntries(writingCollections.map((c) => [c.key, c.name]));
 const a = (isbn: string) => `https://www.amazon.in/dp/${isbn}`;
 export const books = [
   { title: 'Stay Hungry Stay Foolish', sub: 'Stories of 25 IIM Ahmedabad graduates who chose entrepreneurship', cover: 'stay_hungry_stay_foolish', buy: a('8190453017') },

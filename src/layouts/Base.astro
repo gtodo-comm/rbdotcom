@@ -12,20 +12,37 @@ const path = Astro.url.pathname;
   <title>{title === site.name ? title : `${title} | ${site.name}`}</title>
   <meta name="description" content={description} />
   <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Caveat:wght@500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=Caveat:wght@500&display=swap" rel="stylesheet" />
+  <script is:inline>
+    (function(){var d=document.documentElement,q=new URLSearchParams(location.search);
+      [['pal',['a','b','c','d','e']],['font',['2','3','4','5']]].forEach(function(k){var v=q.get(k[0]);try{if(v===null)v=sessionStorage.getItem('rb-'+k[0]);else sessionStorage.setItem('rb-'+k[0],v)}catch(e){}
+        if(v&&k[1].indexOf(v)>-1)d.setAttribute('data-'+k[0],v)})})();
+  </script>
   <style is:global>
     /* DEMO fonts (Fontspring trial): preview only. 28 glyphs are blanked in the demo, so unicode-range limits it to the safe ones. Replace with the licensed webfonts before going live. */
     @font-face{font-family:"Articulat CF";src:url(/fonts/articulat-regular.otf) format("opentype");font-weight:400;font-display:swap;unicode-range:U+20,U+2C,U+2E,U+30-33,U+35-3B,U+3F,U+41-5A,U+61-7A}
     @font-face{font-family:"Articulat CF";src:url(/fonts/articulat-medium.otf) format("opentype");font-weight:500;font-display:swap;unicode-range:U+20,U+2C,U+2E,U+30-33,U+35-3B,U+3F,U+41-5A,U+61-7A}
     @font-face{font-family:"Articulat CF";src:url(/fonts/articulat-bold.otf) format("opentype");font-weight:700;font-display:swap;unicode-range:U+20,U+2C,U+2E,U+30-33,U+35-3B,U+3F,U+41-5A,U+61-7A}
-    :root{--logo-h:64px;--red:#ff0013;--black:#000;--yellow:#ffd800;--blue:#35b8ec;--paper:#F5F0E8;--w:1040px;--ease:cubic-bezier(.22,1,.36,1);--sans:"Articulat CF","Helvetica Neue",Helvetica,Arial,sans-serif}
+    :root{--logo-h:64px;--red:#ff0013;--black:#000;--yellow:#ffd800;--blue:#35b8ec;--paper:#F5F0E8;--bg:#fff;--card:#fff;--band:var(--red);--mark:var(--red);--serif:"Source Serif 4",Georgia,serif;--w:1040px;--ease:cubic-bezier(.22,1,.36,1);--sans:"Articulat CF","Helvetica Neue",Helvetica,Arial,sans-serif}
+    /* PREVIEW OPTIONS (4 Dec 2026): colour palettes and reading fonts for Rashmi's team to choose from. Remove the unused ones and the switcher once a pick is made. */
+    [data-pal="0"]{--red:#ff0013;--bg:#fff;--card:#fff;--black:#000;--paper:#F5F0E8;--band:var(--red);--mark:var(--red);--duo:var(--red);--duo-f:contrast(1.08)}
+    [data-pal="a"]{--red:#C03F13;--bg:#E2DEDB;--card:#ECE9E6;--black:#1D1D1B;--paper:#D5D0CB;--band:#C03F13;--mark:#C03F13;--duo:#E39A7C;--duo-f:grayscale(1) contrast(1.1)}
+    [data-pal="b"]{--red:#0081C0;--bg:#FEFFFC;--card:#fff;--black:#2C2C2C;--paper:#EDF2F4;--band:#0081C0;--mark:#0081C0;--duo:#7FC0E0;--duo-f:grayscale(1) contrast(1.1);--yellow:#FFCA44;--ink-line:#FFCA44;--dots:#FFCA44;--dots-band:#FFCA44;--node:#FFCA44;--num:rgba(255,202,68,.28)}
+    [data-pal="c"]{--red:#1E3C56;--bg:#F9F9F9;--card:#fff;--black:#2A3743;--paper:#ECEFF2;--band:#1E3C56;--mark:#1E3C56;--yellow:#FFCA44;--duo:#8FA5BA;--duo-f:grayscale(1) contrast(1.1);--ink-line:#FFCA44;--dots:#FFCA44;--dots-band:#FFCA44;--node:#FFCA44;--num:rgba(255,202,68,.28)}
+    [data-pal="d"]{--red:#AB1E56;--bg:#FFF9EE;--card:#FFFDF8;--black:#191919;--paper:#F5ECDC;--band:#1C4650;--mark:#B7397E;--duo:#D98AB4;--duo-f:grayscale(1) contrast(1.1);--label:#9C7D50;--dots:#9C7D50;--dots-band:#C9A978;--node:#9C7D50;--num:rgba(156,125,80,.16)}
+    [data-pal="e"]{--red:#C2441D;--bg:#DBDED5;--card:#fff;--black:#000;--paper:#CDD1C6;--band:#000;--mark:#C2441D;--duo:#E08A6A;--duo-f:grayscale(1) contrast(1.1)}
+    [data-font="1"]{--serif:"Source Serif 4",Georgia,serif}
+    [data-font="2"]{--serif:"Newsreader",Georgia,serif}
+    [data-font="3"]{--serif:"Literata",Georgia,serif}
+    [data-font="4"]{--serif:"EB Garamond",Georgia,serif}
+    [data-font="5"]{--serif:"Lora",Georgia,serif}
     *{box-sizing:border-box}
-    body{margin:0;background:#fff;color:var(--black);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+    body{margin:0;background:var(--bg);color:var(--black);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
     a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:1px}
     a{transition:color .3s var(--ease)}
     a:hover{text-decoration-thickness:2px}
     :focus-visible{outline:2px solid var(--black);outline-offset:3px}
-    mark.ph{background:var(--yellow);color:var(--black);padding:0 .2em}
+    mark.ph{background:color-mix(in srgb,currentColor 12%,transparent);color:inherit;outline:1px dashed color-mix(in srgb,currentColor 45%,transparent);outline-offset:-1px;padding:0 .2em}
     h1,h2,h3{text-wrap:balance;line-height:1.08;letter-spacing:-.025em;margin:0 0 .5em;font-weight:700}
     h1{font-size:clamp(2.3rem,6vw,4.25rem)}
     h2{font-size:clamp(1.4rem,2.6vw,1.75rem)}
@@ -59,8 +76,18 @@ const path = Astro.url.pathname;
     .btn.alt{background:none;color:var(--black);padding:0;text-decoration:underline;font-weight:400}
     .btn.alt:hover{background:none;opacity:1}
     .lede{font-size:1.2rem;max-width:38ch}
-    .serif{font-family:"Source Serif 4",Georgia,serif}
-    .eyebrow{font-size:.9rem;margin:0 0 .75rem;color:var(--red)}
+    .serif{font-family:var(--serif)}
+    .eyebrow{font-size:.9rem;margin:0 0 .75rem;color:var(--label,var(--red))}
+    .pv{position:fixed;right:1rem;bottom:1rem;z-index:50;background:#fff;color:#111;border:1px solid #111;font:14px/1.3 var(--sans);box-shadow:0 10px 30px -12px rgba(0,0,0,.35);max-width:calc(100vw - 2rem)}
+    .pv summary{cursor:pointer;padding:.6rem .9rem;font-weight:700;list-style:none}
+    .pv summary::-webkit-details-marker{display:none}
+    .pv summary::after{content:" +"}.pv[open] summary::after{content:" \2212"}
+    .pv .rows{padding:0 .9rem .9rem;display:grid;gap:.7rem}
+    .pv p{margin:0 0 .35rem;font-size:12px;opacity:.7}
+    .pv .opts{display:flex;gap:.35rem;flex-wrap:wrap}
+    .pv button{font:inherit;font-size:13px;padding:.35rem .6rem;border:1px solid #111;background:#fff;color:#111;cursor:pointer}
+    .pv button[aria-pressed="true"]{background:#111;color:#fff}
+    .pv a{font-size:12px}
   </style>
 </head>
 <body>
@@ -78,6 +105,25 @@ const path = Astro.url.pathname;
     </div>
     <div class="f-legal"><p>© {new Date().getFullYear()} Rashmi Bansal</p><p><mark class="ph">Privacy policy to come</mark></p></div>
   </footer>
+  <details class="pv" id="pv">
+    <summary>Preview options</summary>
+    <div class="rows">
+      <div><p>Colours</p><div class="opts" data-k="pal"><button data-v="">Current</button><button data-v="a">A. Parchment and ember</button><button data-v="b">B. Cobalt and marigold</button><button data-v="c">C. Indigo and marigold</button><button data-v="d">D. Plum and teal</button><button data-v="e">E. Sage and vermilion</button></div></div>
+      <div><p>Reading font</p><div class="opts" data-k="font"><button data-v="">Current</button><button data-v="2">1. Newsreader</button><button data-v="3">2. Literata</button><button data-v="4">3. EB Garamond</button><button data-v="5">4. Lora</button></div></div>
+      <a href="/options">See all options side by side</a>
+    </div>
+  </details>
+  <script is:inline>
+    (function(){
+      var d=document.documentElement,pv=document.getElementById('pv');
+      function sync(){pv.querySelectorAll('.opts').forEach(function(g){var cur=d.getAttribute('data-'+g.dataset.k)||'';g.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===cur))})})}
+      pv.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var k=b.parentNode.dataset.k,v=b.dataset.v;
+        if(v)d.setAttribute('data-'+k,v);else d.removeAttribute('data-'+k);
+        try{sessionStorage.setItem('rb-'+k,v)}catch(_){}
+        var u=new URL(location.href);if(v)u.searchParams.set(k,v);else u.searchParams.delete(k);history.replaceState(null,'',u);sync()});
+      sync();
+    })();
+  </script>
   <script is:inline>
     (function(){
       var d=document.documentElement; d.classList.add('js');

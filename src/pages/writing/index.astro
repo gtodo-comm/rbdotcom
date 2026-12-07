@@ -1,25 +1,175 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
-import { categoryLabels } from '../../data/site';
-const all = (await getCollection('writing')).sort((a,b)=>+b.data.date-+a.data.date);
-const cats = [...new Set(all.map(p=>p.data.category))];
+import { writingCollections } from '../../data/site';
+
+const all = await getCollection('writing');
+const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const short = Object.fromEntries(writingCollections.map((c) => [c.key, c.short]));
+
+// Latest: only pieces whose date is the real publish date (the dev-site imports carry migration dates).
+const latest = all.filter((p) => p.data.datedOriginal).sort((a, b) => +b.data.date - +a.data.date).slice(0, 4);
+const [lead, ...more] = latest;
+
+const order = (key: string, list: typeof all) =>
+  key === 'saturday-stories'
+    ? list.sort((a, b) => (b.data.series ?? 0) - (a.data.series ?? 0))
+    : list.sort((a, b) => (a.data.datedOriginal ? +b.data.date - +a.data.date : a.data.title.localeCompare(b.data.title)));
+const groups = writingCollections
+  .map((c) => ({ ...c, items: order(c.key, all.filter((p) => p.data.category === c.key)) }))
+  .filter((g) => g.items.length);
+const FIRST = 8;
+const label = (p) => (p.data.series ? `${short[p.data.category]} ${p.data.series}` : short[p.data.category]);
+const meta = (p) => [p.data.datedOriginal ? fmt.format(p.data.date) : null, `${p.data.minutes} min`].filter(Boolean).join(' · ');
 ---
-<Base title="Writing" description="Stories, advice and musings by Rashmi Bansal.">
-  <section class="wrap" style="padding-top:2rem">
-    <p class="eyebrow">Writing</p><h1>Stories worth reading.</h1>
-    <p class="lede serif">A few sample pieces: stories from the books and advice for entrepreneurs.</p>
-    <p class="chips">{cats.map(c => <a href={`#${c}`}>{categoryLabels[c] ?? c}</a>)}</p>
-    {cats.map(c => (
-      <section id={c}>
-        <h2>{categoryLabels[c] ?? c}</h2>
-        <ul>{all.filter(p=>p.data.category===c).map(p => <li><a href={`/writing/${p.id}`}>{p.data.title}</a></li>)}</ul>
+<Base title="Writing" description="Essays, short stories and stories from the books of Rashmi Bansal.">
+  <section class="wrap wpage">
+    <p class="eyebrow">Writing</p>
+    <h1>Stories worth reading.</h1>
+    <p class="lede serif">Essays, a short story every Saturday, and the stories of the people in her books. {all.length} pieces, newest first.</p>
+
+    {lead && (
+      <section class="latest" aria-labelledby="latest-h">
+        <h2 id="latest-h" class="sr">Latest</h2>
+        <a class="feature" href={`/writing/${lead.id}`}>
+          <span class="kind">Latest · {label(lead)}</span>
+          <span class="ft">{lead.data.title}</span>
+          <span class="fx serif">{lead.data.excerpt}</span>
+          <span class="m">{meta(lead)}{lead.data.audio && <> · <span class="listen">Listen</span></>}</span>
+        </a>
+        <ol class="more">
+          {more.map((p) => (
+            <li><a href={`/writing/${p.id}`}>
+              <span class="kind">{label(p)}</span>
+              <strong>{p.data.title}</strong>
+              <span class="m">{meta(p)}{p.data.audio && <> · <span class="listen">Listen</span></>}</span>
+            </a></li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    <div class="tools" id="tools">
+      <div class="chips" role="group" aria-label="Show">
+        <button type="button" data-f="" aria-pressed="true">Everything</button>
+        {groups.map((g) => <button type="button" data-f={g.key} aria-pressed="false">{g.name} <span>{g.items.length}</span></button>)}
+      </div>
+      <label class="search"><span class="sr">Search the writing</span><input type="search" placeholder="Search titles and stories" autocomplete="off" /></label>
+    </div>
+    <p class="status" aria-live="polite"></p>
+
+    {groups.map((g) => (
+      <section class="col" id={g.key} data-col={g.key}>
+        <header>
+          <h2>{g.name}</h2>
+          <p>{g.note}</p>
+        </header>
+        <ol class="rows">
+          {g.items.map((p, i) => (
+            <li data-q={`${p.data.title} ${p.data.excerpt}`.toLowerCase()} class={i >= FIRST ? 'extra' : undefined}>
+              <a href={`/writing/${p.id}`}>
+                {p.data.series && <span class="no">{p.data.series}</span>}
+                <span class="main"><strong>{p.data.title}</strong><span class="x">{p.data.excerpt}</span></span>
+                <span class="m">{meta(p)}{p.data.audio && <span class="listen">Listen</span>}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        {g.items.length > FIRST && <button type="button" class="all">Show all {g.items.length}</button>}
       </section>
     ))}
   </section>
+
+  <script is:inline>
+    (function () {
+      var page = document.querySelector('.wpage'); if (!page) return;
+      var chips = page.querySelectorAll('.chips button'), input = page.querySelector('.search input'),
+          cols = page.querySelectorAll('.col'), status = page.querySelector('.status'), latest = page.querySelector('.latest'), f = '';
+      function apply() {
+        var q = input.value.trim().toLowerCase(), shown = 0;
+        page.classList.toggle('searching', !!q);
+        cols.forEach(function (c) {
+          var on = !f || c.dataset.col === f, n = 0;
+          c.querySelectorAll('.rows li').forEach(function (li) {
+            var hit = !q || li.dataset.q.indexOf(q) > -1; li.hidden = !hit; if (hit && on) n++;
+          });
+          c.hidden = !on || (q && !n); shown += on ? n : 0;
+          c.classList.toggle('open', !!q || !!f || c.classList.contains('opened'));
+        });
+        if (latest) latest.hidden = !!(q || f);
+        status.textContent = q ? (shown ? shown + (shown === 1 ? ' piece matches' : ' pieces match') + ' "' + input.value.trim() + '"' : 'Nothing matches "' + input.value.trim() + '"') : '';
+      }
+      chips.forEach(function (b) {
+        b.addEventListener('click', function () {
+          f = b.dataset.f; chips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+          history.replaceState(null, '', f ? '#' + f : location.pathname + location.search); apply();
+        });
+      });
+      page.querySelectorAll('.col .all').forEach(function (b) {
+        b.addEventListener('click', function () { b.closest('.col').classList.add('opened'); apply(); });
+      });
+      input.addEventListener('input', apply);
+      var h = location.hash.slice(1);
+      chips.forEach(function (b) { if (h && b.dataset.f === h) b.click(); });
+    })();
+  </script>
+
   <style>
-    .chips{display:flex;gap:.6rem;flex-wrap:wrap;margin:1.5rem 0 3rem}.chips a{border:2px solid var(--black);padding:.25rem .8rem;text-decoration:none;font-size:.9rem;background:#fff}
-    .chips a:hover{background:var(--yellow)}
-    section section{margin-bottom:3rem}ul{columns:2 280px;column-gap:2rem;padding-left:1.1rem}li{margin-bottom:.4rem;break-inside:avoid}
+    .wpage{padding-top:2rem;padding-bottom:4rem}
+    .wpage h1{font-size:clamp(2.2rem,6vw,3.6rem);margin:0 0 .75rem}
+    .wpage .lede{max-width:58ch;font-size:1.15rem;margin:0 0 2.5rem}
+    .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .kind{display:block;font-size:.85rem;color:var(--label,var(--red));margin-bottom:.4rem}
+    .m{font-size:.85rem;opacity:.65;white-space:nowrap}
+    .listen{display:inline-flex;align-items:center;gap:.3rem}
+    .listen::before{content:"";width:0;height:0;border-left:7px solid currentColor;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
+
+    .latest{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:2.5rem;border-top:1px solid var(--black);padding-top:1.75rem;margin-bottom:3.5rem}
+    .feature{display:block;text-decoration:none;color:inherit}
+    .feature .ft{display:block;font-weight:700;font-size:clamp(1.8rem,3.6vw,2.6rem);line-height:1.08;letter-spacing:-.02em;margin-bottom:.9rem}
+    .feature .fx{display:block;font-size:1.15rem;line-height:1.6;margin-bottom:.9rem;max-width:52ch}
+    .feature:hover .ft{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.15em}
+    .more{list-style:none;margin:0;padding:0}
+    .more li{border-top:1px solid color-mix(in srgb,var(--black) 18%,transparent)}
+    .more li:first-child{border-top:0}
+    .more a{display:block;padding:1rem 0;text-decoration:none;color:inherit}
+    .more strong{display:block;font-size:1.2rem;line-height:1.25;margin-bottom:.3rem}
+    .more a:hover strong{text-decoration:underline}
+
+    .tools{display:flex;flex-wrap:wrap;gap:1rem 1.5rem;align-items:center;justify-content:space-between;border-top:1px solid var(--black);padding-top:1.25rem}
+    .chips{display:flex;flex-wrap:wrap;gap:.5rem}
+    .chips button{font:inherit;font-size:.9rem;border:1px solid var(--black);background:var(--card);color:var(--black);padding:.35rem .8rem;cursor:pointer}
+    .chips button span{opacity:.55;margin-left:.15rem}
+    .chips button[aria-pressed="true"]{background:var(--black);color:var(--bg)}
+    .chips button:focus-visible,.search input:focus-visible,.col .all:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+    .search input{font:inherit;font-size:.95rem;width:min(320px,80vw);padding:.5rem .75rem;border:1px solid var(--black);background:var(--card);color:var(--black)}
+    .status{min-height:1.5em;font-size:.95rem;margin:.75rem 0 0}
+
+    .col{margin-top:3rem}
+    .col header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:1.5rem;align-items:baseline;margin-bottom:.5rem}
+    .col h2{margin:0;font-size:1.6rem}
+    .col header p{margin:0;opacity:.75;max-width:52ch}
+    .rows{list-style:none;margin:0;padding:0;border-top:1px solid color-mix(in srgb,var(--black) 30%,transparent)}
+    .rows li{border-bottom:1px solid color-mix(in srgb,var(--black) 14%,transparent)}
+    .rows a{display:grid;grid-template-columns:2.2rem minmax(0,1fr) auto;gap:1rem;align-items:baseline;padding:.85rem 0;text-decoration:none;color:inherit}
+    .rows .no{font-size:.85rem;opacity:.5;font-variant-numeric:tabular-nums}
+    .rows .main{grid-column:2}
+    .rows strong{display:block;font-size:1.08rem;line-height:1.3}
+    .rows .x{display:block;font-size:.92rem;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.15rem}
+    .rows .m{display:flex;gap:.75rem;justify-content:flex-end}
+    .rows a:hover strong{text-decoration:underline}
+    .col:not(.open) .extra{display:none}
+    .col.open .all{display:none}
+    .col .all{font:inherit;font-size:.95rem;margin-top:1rem;background:none;border:0;border-bottom:1px solid currentColor;padding:0 0 .1rem;color:inherit;cursor:pointer}
+    .searching .col .all{display:none}
+
+    @media (max-width:760px){
+      .latest{grid-template-columns:minmax(0,1fr);gap:1.5rem}
+      .col header{grid-template-columns:minmax(0,1fr);gap:.4rem}
+      .rows a{grid-template-columns:minmax(0,1fr);gap:.3rem}
+      .rows .no{display:none}.rows .main{grid-column:1}
+      .rows .m{justify-content:flex-start}
+      .tools{flex-direction:column;align-items:stretch}.search input{width:100%}
+    }
   </style>
 </Base>

@@ -43,7 +43,7 @@
       const y0 = nodes[0].y, y1 = nodes[nodes.length - 1].y;
       const f = Math.min(1, Math.max(0, (tip - y0) / (y1 - y0)));
       live.style.strokeDashoffset = String(total * (1 - f));
-      nodes.forEach((n) => { const on = tip >= n.y; n.el.setAttribute('fill', on ? '#ff0013' : '#fff'); n.el.setAttribute('stroke', on ? '#ff0013' : 'rgba(0,0,0,.35)'); });
+      nodes.forEach((n) => { const on = tip >= n.y; n.el.style.fill = on ? 'var(--node, var(--red))' : 'var(--bg)'; n.el.style.stroke = on ? 'var(--node, var(--red))' : 'rgba(0,0,0,.35)'; });
     };
     const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
     build();

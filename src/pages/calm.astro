@@ -17,7 +17,7 @@ const summarise = (p) => {
   if (first) return first[0];
   return t.length > 110 ? t.slice(0, t.lastIndexOf(' ', 110)) + '…' : t;
 };
-const recent = all.map((p, i) => ({ p, no: i + 1 })).reverse().slice(0, 4);
+const recent = all.filter((p) => p.data.datedOriginal).reverse().slice(0, 4).map((p) => ({ p, no: p.data.series ?? '' }));
 const fan = ['connect_the_dots', 'arise_awake', 'i_have_a_dream'];
 const plain = (p) => (p?.body ?? '').replace(/<[^>]+>/g, ' ').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&amp;/g, '&').replace(/[#*_>\[\]]/g, '').replace(/\s+/g, ' ').trim();
 const cut = (t, n) => (t.length > n ? t.slice(0, t.lastIndexOf(' ', n)) + '…' : t);
@@ -59,7 +59,7 @@ const stub = 'event.preventDefault();this.querySelector("button").textContent="S
       <h3 class="label">Latest writing</h3>
       <ol>{recent.map(({ p, no }) => (
         <li><a href={`/writing/${p.id}`}>
-          <span class="meta ui">No. {no} · <time datetime={p.data.date.toISOString().slice(0,10)}>{fmt.format(p.data.date)}</time></span>
+          <span class="meta ui">{no ? `No. ${no} · ` : ''}<time datetime={p.data.date.toISOString().slice(0,10)}>{fmt.format(p.data.date)}</time></span>
           <strong>{p.data.title}</strong>
           <span class="sum">{summarise(p)}</span>
         </a></li>

@@ -1,0 +1,109 @@
+---
+// PREVIEW ONLY (4 Dec 2026): colour and font options for Rashmi's team. Delete this page once a pick is made.
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+const all = await getCollection('writing');
+const story = all.find((x) => x.id === 'a-spring-in-her-step') ?? all[0];
+const plain = (story?.body ?? '').replace(/<[^>]+>/g, ' ').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&amp;/g, '&').replace(/[#*_>\[\]]/g, '').replace(/\s+/g, ' ').trim();
+const from = story?.data.excerpt ? Math.max(0, plain.indexOf(story.data.excerpt.slice(0, 24))) : 0;
+const body = plain.slice(from);
+const sample = body.length > 420 ? body.slice(0, body.lastIndexOf(' ', 420)) + '…' : body;
+const _old = plain.length > 420 ? plain.slice(0, plain.lastIndexOf(' ', 420)) + '…' : plain;
+
+const palettes = [
+  { k: '', name: 'Current', note: 'What the site uses today, from the brand guide: white page, black text, brand red. For reference.',
+    sw: [['Page', '#FFFFFF'], ['Text', '#000000'], ['Brand red', '#FF0013'], ['Soft fill', '#F5F0E8']] },
+  { k: 'a', name: 'A. Parchment and ember', note: 'Warm grey paper, near-black ink and one burnt-orange accent. Calm, bookish and grown-up.',
+    sw: [['Page', '#E2DEDB'], ['Text', '#1D1D1B'], ['Accent', '#C03F13'], ['Soft fill', '#D5D0CB']] },
+  { k: 'b', name: 'B. Cobalt and marigold', note: 'Near-white page, charcoal text and a clear cobalt blue, with marigold for the hand-drawn underline, the connecting dots and the section numbers. Bright, open and warm.',
+    sw: [['Page', '#FEFFFC'], ['Text', '#2C2C2C'], ['Accent', '#0081C0'], ['Marigold', '#FFCA44'], ['Soft fill', '#EDF2F4']] },
+  { k: 'c', name: 'C. Indigo and marigold', note: 'Soft white page, slate-blue text and deep indigo bands, with marigold for the hand-drawn underline, the connecting dots and the section numbers.',
+    sw: [['Page', '#F9F9F9'], ['Text', '#2A3743'], ['Bands', '#1E3C56'], ['Marigold', '#FFCA44'], ['Soft fill', '#ECEFF2']] },
+  { k: 'd', name: 'D. Plum and teal', note: 'Warm cream page, raspberry-plum accents and deep teal bands, with an antique gold for small labels, the connecting dots and the section numbers.',
+    sw: [['Page', '#FFF9EE'], ['Text', '#191919'], ['Accent', '#AB1E56'], ['Bands', '#1C4650'], ['Gold', '#9C7D50']] },
+  { k: 'e', name: 'E. Sage and vermilion', note: 'A muted sage page, black type and one vermilion accent. Quiet, magazine-like and grown-up.',
+    sw: [['Page', '#DBDED5'], ['Text', '#000000'], ['Accent', '#C2441D'], ['Bands', '#000000'], ['Soft fill', '#CDD1C6']] },
+];
+const fonts = [
+  { k: '', name: 'Current: Source Serif', note: 'Clean and neutral. Reads well, but is very common on the web.' },
+  { k: '2', name: '1. Newsreader', note: 'Made for long reading on screens, with an editorial, magazine feel. Our pick.' },
+  { k: '3', name: '2. Literata', note: 'Designed for e-books. Warm, sturdy and very easy on the eyes at length.' },
+  { k: '4', name: '3. EB Garamond', note: 'A classic book face. The most literary of the three, a little more formal.' },
+  { k: '5', name: '4. Lora', note: 'A warm, rounded book serif with soft curves. Friendly and very readable, with a little calligraphic character.' },
+];
+---
+<Base title="Colour and font options">
+  <section class="wrap opt">
+    <h1>Colour and font options</h1>
+    <p class="lede">Articulat stays as the main font for headings, menus and buttons. These options are a fresh start on colour, not tied to the current brand palette, plus a choice of font for reading Rashmi's writing. Pick one of each. To see any of them on the real homepage, click "See it on the homepage", or use the Preview options box at the bottom right of any page.</p>
+
+    <h2 class="sh">Colours</h2>
+    <div class="grid">
+      {palettes.map((p) => (
+        <article class="tile" data-pal={p.k || "0"}>
+          <div class="sw">{p.sw.map(([role, hex]) => (
+            <figure><span class="chip" style={`background:${hex}`}></span><figcaption><strong>{role}</strong><span>{hex}</span></figcaption></figure>
+          ))}</div>
+          <div class="demo">
+            <p class="eyebrow">Writing</p>
+            <h3>A storyteller of purpose, possibilities and people</h3>
+            <p class="serif">{sample.slice(0, 160)}…</p>
+            <span class="btn">Subscribe</span>
+          </div>
+          <div class="band"><span>“Real stories that inspire real action.”</span></div>
+          <div class="meta">
+            <h3>{p.name}</h3>
+            <p>{p.note}</p>
+            <a href={p.k ? `/?pal=${p.k}` : '/?pal='}>See it on the homepage</a>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <h2 class="sh">Reading font</h2>
+    <p class="hint">Used for stories, the writing pages and longer passages. Shown here next to Articulat headings, with a passage from "{story?.data.title}".</p>
+    <div class="fonts">
+      {fonts.map((f) => (
+        <article class="spec" data-font={f.k || "1"}>
+          <h3>{f.name}</h3>
+          <p class="note">{f.note}</p>
+          <div class="page">
+            <h4>{story?.data.title}</h4>
+            <p class="serif">{sample}</p>
+          </div>
+          <a href={f.k ? `/writing/${story?.id}?font=${f.k}` : `/writing/${story?.id}?font=`}>Read a full story in this font</a>
+        </article>
+      ))}
+    </div>
+  </section>
+  <style>
+    .opt{padding-top:2rem}
+    .opt h1{font-size:clamp(2rem,5vw,3rem)}
+    .opt .lede{max-width:62ch;font-size:1.1rem}
+    .sh{margin-top:3.5rem;border-top:1px solid var(--black);padding-top:1rem}
+    .hint{opacity:.7;max-width:62ch;margin-top:-.25rem}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem;margin-top:1.5rem}
+    .tile{background:var(--bg);color:var(--black);border:1px solid rgba(0,0,0,.18);display:flex;flex-direction:column}
+    .sw{display:flex;flex-wrap:wrap;gap:.9rem 1.1rem;padding:1.25rem 1.25rem .5rem}
+    .sw figure{margin:0;display:flex;align-items:center;gap:.5rem}
+    .chip{width:34px;height:34px;border:1px solid rgba(0,0,0,.18);flex:none}
+    .sw figcaption{display:flex;flex-direction:column;font-size:.75rem;line-height:1.2}
+    .sw figcaption span{opacity:.6;font-variant-numeric:tabular-nums}
+    .demo{padding:1rem 1.25rem 1.25rem}
+    .demo h3{font-size:1.45rem;margin:0 0 .5rem}
+    .demo p.serif{font-size:1rem;line-height:1.55;margin:0 0 1rem}
+    .demo .btn{font-size:.9rem;padding:.6rem 1rem}
+    .band{background:var(--band) url(/grain.svg);color:#fff;padding:1.4rem 1.25rem;font-weight:700;font-size:1.2rem;letter-spacing:-.01em}
+    .meta{padding:1.1rem 1.25rem 1.3rem;border-top:1px solid rgba(0,0,0,.12);margin-top:auto}
+    .meta h3{font-size:1.15rem;margin:0 0 .3rem}
+    .meta p{margin:0 0 .6rem;font-size:.95rem;opacity:.8}
+    .fonts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem;margin-top:1.5rem}
+    .spec h3{font-size:1.15rem;margin:0 0 .25rem}
+    .spec .note{min-height:2.9em;margin:0 0 .9rem;font-size:.95rem;opacity:.75}
+    .page{background:var(--card);border:1px solid rgba(0,0,0,.14);padding:1.5rem 1.4rem;margin-bottom:.7rem}
+    .page h4{font-size:1.35rem;margin:0 0 .6rem;letter-spacing:-.02em;line-height:1.15}
+    .page p{margin:0;font-size:1.12rem;line-height:1.6}
+    .opt a{font-size:.95rem}
+    @media (max-width:760px){.grid,.fonts{grid-template-columns:minmax(0,1fr)}}
+  </style>
+</Base>
